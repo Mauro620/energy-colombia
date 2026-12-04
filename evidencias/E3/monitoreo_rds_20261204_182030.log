@@ -1,0 +1,99 @@
+# Monitoreo RDS energia-db 2026-12-04T18:20:34-05:00
+------------------------------------------
+|           DescribeDBInstances          |
++-----------------------+----------------+
+|  almacenamiento_gb    |  20            |
+|  clase                |  db.t4g.micro  |
+|  estado               |  available     |
+|  motor                |  16.13         |
+|  multi_az             |  False         |
+|  performance_insights |  True          |
++-----------------------+----------------+
+
+=== CloudWatch (AWS/RDS), ultimas 6 horas, periodo de 5 min
+metrica                  unidad       promedio       maximo       minimo       ultimo
+CPUUtilization           %                4.06         7.18         3.41         3.96
+CPUCreditBalance         creditos       288.00       288.00       288.00       288.00
+DatabaseConnections      conexiones         0.00         0.00         0.00         0.00
+FreeableMemory           MB             177.89       198.52       157.54       184.19
+FreeStorageSpace         GB              14.55        14.55        14.55        14.55
+ReadIOPS                 iops             0.25         6.38         0.00         0.27
+WriteIOPS                iops             2.39        10.32         0.27         2.36
+ReadLatency              ms               0.35        10.00         0.00         0.10
+WriteLatency             ms               0.80        13.91         0.00         0.48
+SwapUsage                MB             196.92       197.72       196.57       197.71
+
+=== Motor: sesiones y estadisticas de la base (RDS)
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+=== Conexiones por usuario y estado
+    usuario    | estado | conexiones 
+---------------+--------+------------
+ energia_admin | active |          1
+(1 row)
+
+=== Conexiones usadas frente al maximo
+ en_uso | maximo | pct_uso 
+--------+--------+---------
+      9 |     79 |    11.4
+(1 row)
+
+=== Consultas activas de mas de 5 segundos
+ pid | usuario | duracion | espera_tipo | espera | consulta 
+-----+---------+----------+-------------+--------+----------
+(0 rows)
+
+=== Transacciones "idle in transaction" de mas de 1 minuto
+ pid | usuario | transaccion_abierta | inactiva | ultima_consulta 
+-----+---------+---------------------+----------+-----------------
+(0 rows)
+
+=== Sesiones de la base
+ pid | usuario | aplicacion | cliente | estado | conectada | consulta 
+-----+---------+------------+---------+--------+-----------+----------
+(0 rows)
+
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+=== pg_stat_database: resumen
+    base    | tamano  | conexiones | commits | rollbacks | deadlocks | archivos_temp | bytes_temp | stats_reset 
+------------+---------+------------+---------+-----------+-----------+---------------+------------+-------------
+ energia_db | 2572 MB |          1 |  102769 |         5 |         0 |            28 | 236 MB     | (nulo)
+(1 row)
+
+=== Cache hit ratio
+    base    | bloques_en_cache | bloques_de_disco | cache_hit_pct 
+------------+------------------+------------------+---------------
+ energia_db |          5301347 |          1312399 |         80.16
+(1 row)
+
+=== Tablas: tamano, lecturas secuenciales vs por indice, filas muertas
+ esquema |           tabla           | tamano  |  filas   | seq_scan | idx_scan | filas_muertas |        last_autovacuum        
+---------+---------------------------+---------+----------+----------+----------+---------------+-------------------------------
+ staging | stg_gen_horaria           | 1780 MB | 12786002 |        6 |   (nulo) |             0 | 2026-11-26 03:33:02.757186+00
+ control | registro_rechazado        | 284 MB  |   624214 |       12 |        2 |             0 | 2026-11-26 03:24:09.617083+00
+ energia | generacion_horaria_planta | 245 MB  |  2695786 |       39 |       20 |            12 | 2026-11-26 03:24:19.915483+00
+ staging | stg_capacidad             | 104 MB  |   925228 |        6 |   (nulo) |             0 | 2026-11-26 03:24:03.945266+00
+ staging | stg_gen_diaria            | 56 MB   |   330379 |        6 |   (nulo) |             0 | 2026-11-26 03:24:15.431188+00
+ staging | stg_observacion           | 30 MB   |   156981 |       12 |   (nulo) |             0 | 2026-11-26 03:24:36.703894+00
+ energia | generacion_diaria_planta  | 28 MB   |   323995 |       28 |       10 |         18766 | 2026-11-26 03:23:05.822612+00
+ staging | stg_estacion              | 22 MB   |    57706 |        4 |   (nulo) |             0 | 2026-11-26 03:24:22.863471+00
+ energia | observacion               | 8648 kB |    93667 |       13 |        4 |             6 | 2026-11-26 03:23:20.672508+00
+ energia | estacion                  | 2392 kB |     8897 |       11 |       45 |             2 | 2026-11-26 03:23:05.634961+00
+(10 rows)
+
+=== Indices sin uso (candidatos a eliminar)
+ esquema |           tabla           |              indice              | tamano | usos 
+---------+---------------------------+----------------------------------+--------+------
+ energia | generacion_horaria_planta | ix_generacion_horaria_fecha_hora | 18 MB  |    0
+ energia | observacion               | ix_observacion_sensor_fecha      | 720 kB |    0
+ energia | planta                    | ix_planta_agente                 | 40 kB  |    0
+ energia | planta                    | ix_planta_tecnologia             | 40 kB  |    0
+(4 rows)
+
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+pg_stat_statements no esta instalada en esta base. Para activarla: CREATE EXTENSION pg_stat_statements; (requiere shared_preload_libraries = pg_stat_statements).

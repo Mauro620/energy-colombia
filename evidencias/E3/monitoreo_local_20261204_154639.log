@@ -1,0 +1,86 @@
+# Monitoreo local 2026-12-04T15:46:39-05:00 (como user_dba_admin)
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+=== Conexiones por usuario y estado
+    usuario     | estado | conexiones 
+----------------+--------+------------
+ user_dba_admin | active |          1
+(1 row)
+
+=== Conexiones usadas frente al maximo
+ en_uso | maximo | pct_uso 
+--------+--------+---------
+      6 |    100 |     6.0
+(1 row)
+
+=== Consultas activas de mas de 5 segundos
+ pid | usuario | duracion | espera_tipo | espera | consulta 
+-----+---------+----------+-------------+--------+----------
+(0 rows)
+
+=== Transacciones "idle in transaction" de mas de 1 minuto
+ pid | usuario | transaccion_abierta | inactiva | ultima_consulta 
+-----+---------+---------------------+----------+-----------------
+(0 rows)
+
+=== Sesiones de la base
+ pid | usuario | aplicacion | cliente | estado | conectada | consulta 
+-----+---------+------------+---------+--------+-----------+----------
+(0 rows)
+
+Null display is "(nulo)".
+=== Sesiones bloqueadas y quien las bloquea
+ pid_bloqueada | usuario_bloqueada | espera_hace | consulta_bloqueada | pid_bloqueadora | usuario_bloqueadora | estado_bloqueadora | consulta_bloqueadora 
+---------------+-------------------+-------------+--------------------+-----------------+---------------------+--------------------+----------------------
+(0 rows)
+
+=== Locks pendientes
+ pid | usuario | tipo | modo | tabla | consulta 
+-----+---------+------+------+-------+----------
+(0 rows)
+
+=== Locks concedidos por modo (esquemas del proyecto)
+ modo | locks | sesiones 
+------+-------+----------
+(0 rows)
+
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+=== pg_stat_database: resumen
+    base    | tamano  | conexiones | commits | rollbacks | deadlocks | archivos_temp | bytes_temp | stats_reset 
+------------+---------+------------+---------+-----------+-----------+---------------+------------+-------------
+ energia_db | 2673 MB |          1 |   18903 |        13 |         0 |           121 | 8106 MB    | (nulo)
+(1 row)
+
+=== Cache hit ratio
+    base    | bloques_en_cache | bloques_de_disco | cache_hit_pct 
+------------+------------------+------------------+---------------
+ energia_db |        108681759 |          4066340 |         96.39
+(1 row)
+
+=== Tablas: tamano, lecturas secuenciales vs por indice, filas muertas
+ esquema |           tabla           | tamano  |  filas   | seq_scan | idx_scan | filas_muertas |        last_autovacuum        
+---------+---------------------------+---------+----------+----------+----------+---------------+-------------------------------
+ staging | stg_gen_horaria           | 1780 MB | 12784932 |       22 |   (nulo) |             0 | 2026-11-20 05:35:30.648195+00
+ control | registro_rechazado        | 310 MB  |   624319 |       37 |      116 |             0 | 2026-11-20 05:35:27.683033+00
+ energia | generacion_horaria_planta | 308 MB  |  2695786 |      112 |  5398424 |            24 | 2026-11-20 05:23:31.302182+00
+ staging | stg_capacidad             | 104 MB  |   925228 |       22 |   (nulo) |             0 | 2026-11-20 05:28:25.604194+00
+ staging | stg_gen_diaria            | 56 MB   |   330379 |       22 |   (nulo) |             0 | 2026-11-20 05:29:23.963484+00
+ energia | generacion_diaria_planta  | 41 MB   |   323995 |       81 |   653834 |             8 | 2026-11-20 05:16:25.845033+00
+ staging | stg_observacion           | 29 MB   |   156981 |       69 |   (nulo) |             0 | 2026-11-20 05:36:24.302536+00
+ staging | stg_estacion              | 22 MB   |    57706 |       17 |   (nulo) |             0 | 2026-11-20 05:36:22.320666+00
+ energia | observacion               | 8696 kB |    93667 |       32 |   187366 |            12 | 2026-11-20 05:24:21.757797+00
+ energia | estacion                  | 2552 kB |     8897 |       62 |   230841 |             4 | 2026-11-20 05:24:21.492449+00
+(10 rows)
+
+=== Indices sin uso (candidatos a eliminar)
+ esquema | tabla | indice | tamano | usos 
+---------+-------+--------+--------+------
+(0 rows)
+
+Null display is "(nulo)".
+Output format is wrapped.
+Target width is 170.
+pg_stat_statements no esta instalada en esta base. Para activarla: CREATE EXTENSION pg_stat_statements; (requiere shared_preload_libraries = pg_stat_statements).

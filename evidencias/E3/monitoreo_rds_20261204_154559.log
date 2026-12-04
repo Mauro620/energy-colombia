@@ -1,0 +1,27 @@
+# Monitoreo RDS energia-db 2026-12-04T15:46:03-05:00
+------------------------------------------
+|           DescribeDBInstances          |
++-----------------------+----------------+
+|  almacenamiento_gb    |  20            |
+|  clase                |  db.t4g.micro  |
+|  estado               |  available     |
+|  motor                |  16.13         |
+|  multi_az             |  False         |
+|  performance_insights |  True          |
++-----------------------+----------------+
+
+=== CloudWatch (AWS/RDS), ultimas 6 horas, periodo de 5 min
+metrica                  unidad       promedio       maximo       minimo       ultimo
+CPUUtilization           %                4.06         7.18         3.47         3.93
+CPUCreditBalance         creditos       288.00       288.00       288.00       288.00
+DatabaseConnections      conexiones         0.00         0.00         0.00         0.00
+FreeableMemory           MB             179.14       196.27       157.54       161.05
+FreeStorageSpace         GB              14.55        14.55        14.55        14.55
+ReadIOPS                 iops             0.19         6.38         0.00         0.16
+WriteIOPS                iops             2.39        10.37         0.25         2.37
+ReadLatency              ms               0.27        10.00         0.00         0.25
+WriteLatency             ms               0.72         9.65         0.00         0.85
+SwapUsage                MB             196.75       197.09       196.57       197.07
+
+=== Motor: sesiones y estadisticas de la base (RDS)
+RDS no alcanzable desde esta IP. Agregue la IP actual (bash infra/aws/mi_ip.sh) a allowed_cidrs en infra/terraform/terraform.tfvars y ejecute terraform apply.

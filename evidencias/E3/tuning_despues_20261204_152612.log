@@ -1,0 +1,724 @@
+=== A rechazos por valor dentro del JSON
+PREPARE
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=260.10..260.65 rows=8 width=13) (actual time=1.212..1.213 rows=1 loops=1)
+   Group Key: regla
+   Buffers: shared hit=7 read=16
+   ->  Sort  (cost=260.10..260.26 rows=62 width=5) (actual time=1.137..1.159 rows=190 loops=1)
+         Sort Key: regla
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=7 read=16
+         ->  Bitmap Heap Scan on registro_rechazado  (cost=17.42..258.26 rows=62 width=5) (actual time=0.136..1.026 rows=190 loops=1)
+               Recheck Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+               Heap Blocks: exact=16
+               Buffers: shared hit=4 read=16
+               ->  Bitmap Index Scan on ix_registro_rechazado_registro_gin  (cost=0.00..17.40 rows=62 width=0) (actual time=0.088..0.088 rows=190 loops=1)
+                     Index Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=161
+ Planning Time: 1.656 ms
+ Execution Time: 1.405 ms
+(18 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=260.10..260.65 rows=8 width=13) (actual time=0.446..0.448 rows=1 loops=1)
+   Group Key: regla
+   Buffers: shared hit=20
+   ->  Sort  (cost=260.10..260.26 rows=62 width=5) (actual time=0.361..0.391 rows=190 loops=1)
+         Sort Key: regla
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=20
+         ->  Bitmap Heap Scan on registro_rechazado  (cost=17.42..258.26 rows=62 width=5) (actual time=0.107..0.295 rows=190 loops=1)
+               Recheck Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+               Heap Blocks: exact=16
+               Buffers: shared hit=20
+               ->  Bitmap Index Scan on ix_registro_rechazado_registro_gin  (cost=0.00..17.40 rows=62 width=0) (actual time=0.088..0.088 rows=190 loops=1)
+                     Index Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+                     Buffers: shared hit=4
+ Planning Time: 0.004 ms
+ Execution Time: 0.494 ms
+(16 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=260.10..260.65 rows=8 width=13) (actual time=0.397..0.399 rows=1 loops=1)
+   Group Key: regla
+   Buffers: shared hit=20
+   ->  Sort  (cost=260.10..260.26 rows=62 width=5) (actual time=0.293..0.323 rows=190 loops=1)
+         Sort Key: regla
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=20
+         ->  Bitmap Heap Scan on registro_rechazado  (cost=17.42..258.26 rows=62 width=5) (actual time=0.064..0.244 rows=190 loops=1)
+               Recheck Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+               Heap Blocks: exact=16
+               Buffers: shared hit=20
+               ->  Bitmap Index Scan on ix_registro_rechazado_registro_gin  (cost=0.00..17.40 rows=62 width=0) (actual time=0.052..0.052 rows=190 loops=1)
+                     Index Cond: (registro @> '{"codigoplanta": "3RKP"}'::jsonb)
+                     Buffers: shared hit=4
+ Planning Time: 0.003 ms
+ Execution Time: 0.440 ms
+(16 rows)
+
+=== B Q01 tecnologias con mas de 5000 GWh
+PREPARE
+                                                                                                      QUERY PLAN                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=58251.25..58251.42 rows=67 width=110) (actual time=450.928..450.931 rows=3 loops=1)
+   Sort Key: (round((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric), 1)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1956 read=1780
+   ->  HashAggregate  (cost=58245.38..58249.22 rows=67 width=110) (actual time=450.889..450.895 rows=3 loops=1)
+         Group Key: t.nombre
+         Filter: ((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric) > '5000'::numeric)
+         Batches: 1  Memory Usage: 40kB
+         Rows Removed by Filter: 2
+         Buffers: shared hit=1953 read=1780
+         ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.757..449.671 rows=3345 loops=1)
+               Group Key: d.fecha, t.nombre
+               Buffers: shared hit=1953 read=1780
+               ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.747..390.475 rows=323995 loops=1)
+                     Sort Key: d.fecha, t.nombre
+                     Presorted Key: d.fecha
+                     Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                     Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                     Buffers: shared hit=1953 read=1780
+                     ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.533..304.034 rows=323995 loops=1)
+                           Buffers: shared hit=1950 read=1780
+                           ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.514..188.366 rows=323995 loops=1)
+                                 Buffers: shared hit=1940 read=1780
+                                 ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.492..65.769 rows=323995 loops=1)
+                                       Heap Fetches: 103
+                                       Buffers: shared hit=2 read=1777
+                                 ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                       Cache Key: d.planta_id
+                                       Cache Mode: logical
+                                       Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                       Buffers: shared hit=1938 read=3
+                                       ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.003..0.003 rows=1 loops=647)
+                                             Index Cond: (planta_id = d.planta_id)
+                                             Buffers: shared hit=1938 read=3
+                           ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                 Cache Key: p.tecnologia_id
+                                 Cache Mode: logical
+                                 Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                 Buffers: shared hit=10
+                                 ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.004..0.004 rows=1 loops=5)
+                                       Index Cond: (tecnologia_id = p.tecnologia_id)
+                                       Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=423 read=12
+ Planning Time: 3.570 ms
+ Execution Time: 451.097 ms
+(46 rows)
+
+                                                                                                      QUERY PLAN                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=58251.25..58251.42 rows=67 width=110) (actual time=437.496..437.498 rows=3 loops=1)
+   Sort Key: (round((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric), 1)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3730
+   ->  HashAggregate  (cost=58245.38..58249.22 rows=67 width=110) (actual time=437.482..437.488 rows=3 loops=1)
+         Group Key: t.nombre
+         Filter: ((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric) > '5000'::numeric)
+         Batches: 1  Memory Usage: 40kB
+         Rows Removed by Filter: 2
+         Buffers: shared hit=3730
+         ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.057..436.287 rows=3345 loops=1)
+               Group Key: d.fecha, t.nombre
+               Buffers: shared hit=3730
+               ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.049..375.952 rows=323995 loops=1)
+                     Sort Key: d.fecha, t.nombre
+                     Presorted Key: d.fecha
+                     Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                     Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                     Buffers: shared hit=3730
+                     ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.038..289.524 rows=323995 loops=1)
+                           Buffers: shared hit=3730
+                           ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.026..173.856 rows=323995 loops=1)
+                                 Buffers: shared hit=3720
+                                 ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.011..51.361 rows=323995 loops=1)
+                                       Heap Fetches: 103
+                                       Buffers: shared hit=1779
+                                 ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                       Cache Key: d.planta_id
+                                       Cache Mode: logical
+                                       Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                       Buffers: shared hit=1941
+                                       ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.002..0.002 rows=1 loops=647)
+                                             Index Cond: (planta_id = d.planta_id)
+                                             Buffers: shared hit=1941
+                           ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                 Cache Key: p.tecnologia_id
+                                 Cache Mode: logical
+                                 Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                 Buffers: shared hit=10
+                                 ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.003..0.003 rows=1 loops=5)
+                                       Index Cond: (tecnologia_id = p.tecnologia_id)
+                                       Buffers: shared hit=10
+ Planning Time: 0.006 ms
+ Execution Time: 437.571 ms
+(44 rows)
+
+                                                                                                      QUERY PLAN                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=58251.25..58251.42 rows=67 width=110) (actual time=428.191..428.194 rows=3 loops=1)
+   Sort Key: (round((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric), 1)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3730
+   ->  HashAggregate  (cost=58245.38..58249.22 rows=67 width=110) (actual time=428.181..428.186 rows=3 loops=1)
+         Group Key: t.nombre
+         Filter: ((sum((sum(d.real_estimada_kwh))) / '1000000'::numeric) > '5000'::numeric)
+         Batches: 1  Memory Usage: 40kB
+         Rows Removed by Filter: 2
+         Buffers: shared hit=3730
+         ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.009..427.171 rows=3345 loops=1)
+               Group Key: d.fecha, t.nombre
+               Buffers: shared hit=3730
+               ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.001..368.565 rows=323995 loops=1)
+                     Sort Key: d.fecha, t.nombre
+                     Presorted Key: d.fecha
+                     Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                     Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                     Buffers: shared hit=3730
+                     ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.030..284.793 rows=323995 loops=1)
+                           Buffers: shared hit=3730
+                           ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.025..170.693 rows=323995 loops=1)
+                                 Buffers: shared hit=3720
+                                 ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.013..50.976 rows=323995 loops=1)
+                                       Heap Fetches: 103
+                                       Buffers: shared hit=1779
+                                 ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                       Cache Key: d.planta_id
+                                       Cache Mode: logical
+                                       Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                       Buffers: shared hit=1941
+                                       ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.002..0.002 rows=1 loops=647)
+                                             Index Cond: (planta_id = d.planta_id)
+                                             Buffers: shared hit=1941
+                           ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                 Cache Key: p.tecnologia_id
+                                 Cache Mode: logical
+                                 Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                 Buffers: shared hit=10
+                                 ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.001..0.001 rows=1 loops=5)
+                                       Index Cond: (tecnologia_id = p.tecnologia_id)
+                                       Buffers: shared hit=10
+ Planning Time: 0.006 ms
+ Execution Time: 428.259 ms
+(44 rows)
+
+=== C Q05 variacion mensual
+PREPARE
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=60697.58..60697.59 rows=6 width=100) (actual time=456.745..456.749 rows=6 loops=1)
+   Buffers: shared hit=3730
+   ->  Sort  (cost=60697.58..60698.08 rows=200 width=100) (actual time=456.743..456.747 rows=6 loops=1)
+         Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=3730
+         ->  WindowAgg  (cost=60687.49..60693.99 rows=200 width=100) (actual time=456.698..456.736 rows=22 loops=1)
+               Buffers: shared hit=3730
+               ->  Sort  (cost=60687.49..60687.99 rows=200 width=36) (actual time=456.680..456.685 rows=22 loops=1)
+                     Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date)
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=3730
+                     ->  HashAggregate  (cost=60675.35..60679.85 rows=200 width=36) (actual time=456.657..456.672 rows=22 loops=1)
+                           Group Key: (date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date
+                           Batches: 1  Memory Usage: 48kB
+                           Buffers: shared hit=3730
+                           ->  Subquery Scan on v_generacion_diaria_tecnologia  (cost=64.91..59055.37 rows=323995 width=36) (actual time=1.601..455.595 rows=3345 loops=1)
+                                 Buffers: shared hit=3730
+                                 ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.586..453.657 rows=3345 loops=1)
+                                       Group Key: d.fecha, t.nombre
+                                       Buffers: shared hit=3730
+                                       ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.573..392.017 rows=323995 loops=1)
+                                             Sort Key: d.fecha, t.nombre
+                                             Presorted Key: d.fecha
+                                             Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                                             Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                                             Buffers: shared hit=3730
+                                             ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.050..302.629 rows=323995 loops=1)
+                                                   Buffers: shared hit=3730
+                                                   ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.030..181.246 rows=323995 loops=1)
+                                                         Buffers: shared hit=3720
+                                                         ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.014..52.891 rows=323995 loops=1)
+                                                               Heap Fetches: 103
+                                                               Buffers: shared hit=1779
+                                                         ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                               Cache Key: d.planta_id
+                                                               Cache Mode: logical
+                                                               Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                                               Buffers: shared hit=1941
+                                                               ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.002..0.002 rows=1 loops=647)
+                                                                     Index Cond: (planta_id = d.planta_id)
+                                                                     Buffers: shared hit=1941
+                                                   ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                         Cache Key: p.tecnologia_id
+                                                         Cache Mode: logical
+                                                         Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                                         Buffers: shared hit=10
+                                                         ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.004..0.004 rows=1 loops=5)
+                                                               Index Cond: (tecnologia_id = p.tecnologia_id)
+                                                               Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.576 ms
+ Execution Time: 456.840 ms
+(54 rows)
+
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=60697.58..60697.59 rows=6 width=100) (actual time=491.419..491.422 rows=6 loops=1)
+   Buffers: shared hit=3730
+   ->  Sort  (cost=60697.58..60698.08 rows=200 width=100) (actual time=491.417..491.420 rows=6 loops=1)
+         Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=3730
+         ->  WindowAgg  (cost=60687.49..60693.99 rows=200 width=100) (actual time=491.378..491.411 rows=22 loops=1)
+               Buffers: shared hit=3730
+               ->  Sort  (cost=60687.49..60687.99 rows=200 width=36) (actual time=491.371..491.375 rows=22 loops=1)
+                     Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date)
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=3730
+                     ->  HashAggregate  (cost=60675.35..60679.85 rows=200 width=36) (actual time=491.353..491.366 rows=22 loops=1)
+                           Group Key: (date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date
+                           Batches: 1  Memory Usage: 48kB
+                           Buffers: shared hit=3730
+                           ->  Subquery Scan on v_generacion_diaria_tecnologia  (cost=64.91..59055.37 rows=323995 width=36) (actual time=1.416..490.265 rows=3345 loops=1)
+                                 Buffers: shared hit=3730
+                                 ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.409..488.326 rows=3345 loops=1)
+                                       Group Key: d.fecha, t.nombre
+                                       Buffers: shared hit=3730
+                                       ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.395..423.177 rows=323995 loops=1)
+                                             Sort Key: d.fecha, t.nombre
+                                             Presorted Key: d.fecha
+                                             Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                                             Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                                             Buffers: shared hit=3730
+                                             ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.048..329.107 rows=323995 loops=1)
+                                                   Buffers: shared hit=3730
+                                                   ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.034..197.812 rows=323995 loops=1)
+                                                         Buffers: shared hit=3720
+                                                         ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.017..55.829 rows=323995 loops=1)
+                                                               Heap Fetches: 103
+                                                               Buffers: shared hit=1779
+                                                         ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                               Cache Key: d.planta_id
+                                                               Cache Mode: logical
+                                                               Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                                               Buffers: shared hit=1941
+                                                               ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.002..0.002 rows=1 loops=647)
+                                                                     Index Cond: (planta_id = d.planta_id)
+                                                                     Buffers: shared hit=1941
+                                                   ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                         Cache Key: p.tecnologia_id
+                                                         Cache Mode: logical
+                                                         Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                                         Buffers: shared hit=10
+                                                         ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.003..0.003 rows=1 loops=5)
+                                                               Index Cond: (tecnologia_id = p.tecnologia_id)
+                                                               Buffers: shared hit=10
+ Planning Time: 0.008 ms
+ Execution Time: 491.527 ms
+(52 rows)
+
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=60697.58..60697.59 rows=6 width=100) (actual time=444.172..444.176 rows=6 loops=1)
+   Buffers: shared hit=3730
+   ->  Sort  (cost=60697.58..60698.08 rows=200 width=100) (actual time=444.171..444.174 rows=6 loops=1)
+         Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=3730
+         ->  WindowAgg  (cost=60687.49..60693.99 rows=200 width=100) (actual time=444.132..444.165 rows=22 loops=1)
+               Buffers: shared hit=3730
+               ->  Sort  (cost=60687.49..60687.99 rows=200 width=36) (actual time=444.126..444.130 rows=22 loops=1)
+                     Sort Key: ((date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date)
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=3730
+                     ->  HashAggregate  (cost=60675.35..60679.85 rows=200 width=36) (actual time=444.108..444.122 rows=22 loops=1)
+                           Group Key: (date_trunc('month'::text, (v_generacion_diaria_tecnologia.fecha)::timestamp with time zone))::date
+                           Batches: 1  Memory Usage: 48kB
+                           Buffers: shared hit=3730
+                           ->  Subquery Scan on v_generacion_diaria_tecnologia  (cost=64.91..59055.37 rows=323995 width=36) (actual time=1.066..443.101 rows=3345 loops=1)
+                                 Buffers: shared hit=3730
+                                 ->  GroupAggregate  (cost=64.91..53385.46 rows=323995 width=186) (actual time=1.063..441.297 rows=3345 loops=1)
+                                       Group Key: d.fecha, t.nombre
+                                       Buffers: shared hit=3730
+                                       ->  Incremental Sort  (cost=64.91..46905.56 rows=323995 width=87) (actual time=1.055..381.701 rows=323995 loops=1)
+                                             Sort Key: d.fecha, t.nombre
+                                             Presorted Key: d.fecha
+                                             Full-sort Groups: 669  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                                             Pre-sorted Groups: 669  Sort Method: quicksort  Average Memory: 41kB  Peak Memory: 41kB
+                                             Buffers: shared hit=3730
+                                             ->  Nested Loop  (cost=0.87..28392.47 rows=323995 width=87) (actual time=0.030..295.305 rows=323995 loops=1)
+                                                   Buffers: shared hit=3730
+                                                   ->  Nested Loop  (cost=0.71..20297.95 rows=323995 width=11) (actual time=0.025..175.365 rows=323995 loops=1)
+                                                         Buffers: shared hit=3720
+                                                         ->  Index Only Scan using ix_generacion_diaria_fecha_cubre on generacion_diaria_planta d  (cost=0.42..12008.35 rows=323995 width=13) (actual time=0.014..50.850 rows=323995 loops=1)
+                                                               Heap Fetches: 103
+                                                               Buffers: shared hit=1779
+                                                         ->  Memoize  (cost=0.29..0.31 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                               Cache Key: d.planta_id
+                                                               Cache Mode: logical
+                                                               Hits: 323348  Misses: 647  Evictions: 0  Overflows: 0  Memory Usage: 67kB
+                                                               Buffers: shared hit=1941
+                                                               ->  Index Scan using pk_planta on planta p  (cost=0.28..0.30 rows=1 width=6) (actual time=0.002..0.002 rows=1 loops=647)
+                                                                     Index Cond: (planta_id = d.planta_id)
+                                                                     Buffers: shared hit=1941
+                                                   ->  Memoize  (cost=0.16..0.20 rows=1 width=80) (actual time=0.000..0.000 rows=1 loops=323995)
+                                                         Cache Key: p.tecnologia_id
+                                                         Cache Mode: logical
+                                                         Hits: 323990  Misses: 5  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                                         Buffers: shared hit=10
+                                                         ->  Index Scan using pk_tecnologia on tecnologia t  (cost=0.15..0.19 rows=1 width=80) (actual time=0.001..0.001 rows=1 loops=5)
+                                                               Index Cond: (tecnologia_id = p.tecnologia_id)
+                                                               Buffers: shared hit=10
+ Planning Time: 0.004 ms
+ Execution Time: 444.266 ms
+(52 rows)
+
+=== D horaria TX3 desde octubre
+PREPARE
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12445.70..12445.72 rows=5 width=45) (actual time=7.320..10.518 rows=0 loops=1)
+   Buffers: shared read=3
+   ->  Sort  (cost=12445.70..12452.22 rows=2608 width=45) (actual time=7.318..10.516 rows=0 loops=1)
+         Sort Key: (sum(h.energia_kwh)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared read=3
+         ->  Finalize HashAggregate  (cost=12369.79..12402.39 rows=2608 width=45) (actual time=7.313..10.510 rows=0 loops=1)
+               Group Key: p.codigo
+               Batches: 1  Memory Usage: 121kB
+               Buffers: shared read=3
+               ->  Gather  (cost=11763.43..12317.63 rows=5216 width=45) (actual time=7.294..10.490 rows=0 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared read=3
+                     ->  Partial HashAggregate  (cost=10763.43..10796.03 rows=2608 width=45) (actual time=0.032..0.033 rows=0 loops=3)
+                           Group Key: p.codigo
+                           Batches: 1  Memory Usage: 121kB
+                           Buffers: shared read=3
+                           Worker 0:  Batches: 1  Memory Usage: 121kB
+                           Worker 1:  Batches: 1  Memory Usage: 121kB
+                           ->  Hash Join  (cost=88.11..9770.62 rows=132374 width=10) (actual time=0.016..0.017 rows=0 loops=3)
+                                 Hash Cond: (h.planta_id = p.planta_id)
+                                 Buffers: shared read=3
+                                 ->  Parallel Index Only Scan using ix_generacion_horaria_tx3_cubre on generacion_horaria_planta h  (cost=0.43..9334.89 rows=132374 width=9) (actual time=0.015..0.015 rows=0 loops=3)
+                                       Index Cond: (fecha_hora >= '2026-10-01 00:00:00+00'::timestamp with time zone)
+                                       Heap Fetches: 0
+                                       Buffers: shared read=3
+                                 ->  Hash  (cost=55.08..55.08 rows=2608 width=9) (never executed)
+                                       ->  Seq Scan on planta p  (cost=0.00..55.08 rows=2608 width=9) (never executed)
+ Planning:
+   Buffers: shared hit=112 read=5
+ Planning Time: 2.047 ms
+ Execution Time: 10.637 ms
+(33 rows)
+
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12445.70..12445.72 rows=5 width=45) (actual time=7.965..12.038 rows=0 loops=1)
+   Buffers: shared hit=3
+   ->  Sort  (cost=12445.70..12452.22 rows=2608 width=45) (actual time=7.963..12.036 rows=0 loops=1)
+         Sort Key: (sum(h.energia_kwh)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=3
+         ->  Finalize HashAggregate  (cost=12369.79..12402.39 rows=2608 width=45) (actual time=7.959..12.032 rows=0 loops=1)
+               Group Key: p.codigo
+               Batches: 1  Memory Usage: 121kB
+               Buffers: shared hit=3
+               ->  Gather  (cost=11763.43..12317.63 rows=5216 width=45) (actual time=7.936..12.008 rows=0 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=3
+                     ->  Partial HashAggregate  (cost=10763.43..10796.03 rows=2608 width=45) (actual time=0.020..0.021 rows=0 loops=3)
+                           Group Key: p.codigo
+                           Batches: 1  Memory Usage: 121kB
+                           Buffers: shared hit=3
+                           Worker 0:  Batches: 1  Memory Usage: 121kB
+                           Worker 1:  Batches: 1  Memory Usage: 121kB
+                           ->  Hash Join  (cost=88.11..9770.62 rows=132374 width=10) (actual time=0.005..0.006 rows=0 loops=3)
+                                 Hash Cond: (h.planta_id = p.planta_id)
+                                 Buffers: shared hit=3
+                                 ->  Parallel Index Only Scan using ix_generacion_horaria_tx3_cubre on generacion_horaria_planta h  (cost=0.43..9334.89 rows=132374 width=9) (actual time=0.005..0.005 rows=0 loops=3)
+                                       Index Cond: (fecha_hora >= '2026-10-01 00:00:00+00'::timestamp with time zone)
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=3
+                                 ->  Hash  (cost=55.08..55.08 rows=2608 width=9) (never executed)
+                                       ->  Seq Scan on planta p  (cost=0.00..55.08 rows=2608 width=9) (never executed)
+ Planning Time: 0.004 ms
+ Execution Time: 12.121 ms
+(31 rows)
+
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12445.70..12445.72 rows=5 width=45) (actual time=8.586..12.438 rows=0 loops=1)
+   Buffers: shared hit=3
+   ->  Sort  (cost=12445.70..12452.22 rows=2608 width=45) (actual time=8.584..12.436 rows=0 loops=1)
+         Sort Key: (sum(h.energia_kwh)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=3
+         ->  Finalize HashAggregate  (cost=12369.79..12402.39 rows=2608 width=45) (actual time=8.577..12.429 rows=0 loops=1)
+               Group Key: p.codigo
+               Batches: 1  Memory Usage: 121kB
+               Buffers: shared hit=3
+               ->  Gather  (cost=11763.43..12317.63 rows=5216 width=45) (actual time=8.553..12.404 rows=0 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=3
+                     ->  Partial HashAggregate  (cost=10763.43..10796.03 rows=2608 width=45) (actual time=0.027..0.028 rows=0 loops=3)
+                           Group Key: p.codigo
+                           Batches: 1  Memory Usage: 121kB
+                           Buffers: shared hit=3
+                           Worker 0:  Batches: 1  Memory Usage: 121kB
+                           Worker 1:  Batches: 1  Memory Usage: 121kB
+                           ->  Hash Join  (cost=88.11..9770.62 rows=132374 width=10) (actual time=0.007..0.008 rows=0 loops=3)
+                                 Hash Cond: (h.planta_id = p.planta_id)
+                                 Buffers: shared hit=3
+                                 ->  Parallel Index Only Scan using ix_generacion_horaria_tx3_cubre on generacion_horaria_planta h  (cost=0.43..9334.89 rows=132374 width=9) (actual time=0.007..0.007 rows=0 loops=3)
+                                       Index Cond: (fecha_hora >= '2026-10-01 00:00:00+00'::timestamp with time zone)
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=3
+                                 ->  Hash  (cost=55.08..55.08 rows=2608 width=9) (never executed)
+                                       ->  Seq Scan on planta p  (cost=0.00..55.08 rows=2608 width=9) (never executed)
+ Planning Time: 0.007 ms
+ Execution Time: 12.542 ms
+(31 rows)
+
+=== E control negativo: cruce DQ15 (052 Q4)
+PREPARE
+                                                                                                QUERY PLAN                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=154888.38..154888.39 rows=1 width=16) (actual time=550.695..551.029 rows=1 loops=1)
+   Buffers: shared hit=12536 read=3741, temp read=8531 written=8549
+   InitPlan 1 (returns $1)
+     ->  Aggregate  (cost=12.70..12.71 rows=1 width=8) (actual time=12.449..12.451 rows=1 loops=1)
+           Buffers: shared read=1
+           ->  Seq Scan on carga_lote  (cost=0.00..12.70 rows=1 width=8) (actual time=12.429..12.433 rows=2 loops=1)
+                 Filter: (((fuente)::text = 'ideam_observaciones'::text) AND (estado = 'ok'::control.estado_lote))
+                 Rows Removed by Filter: 18
+                 Buffers: shared read=1
+   ->  Gather  (cost=154875.44..154875.65 rows=2 width=16) (actual time=550.669..551.008 rows=3 loops=1)
+         Workers Planned: 2
+         Params Evaluated: $1
+         Workers Launched: 2
+         Buffers: shared hit=12536 read=3741, temp read=8531 written=8549
+         ->  Partial Aggregate  (cost=153875.44..153875.45 rows=1 width=16) (actual time=491.194..491.196 rows=1 loops=3)
+               Buffers: shared hit=12536 read=3740, temp read=8531 written=8549
+               ->  Merge Left Join  (cost=31376.02..123462.83 rows=4055015 width=5) (actual time=385.018..486.720 rows=52327 loops=3)
+                     Merge Cond: (((s.fila_origen)::text) = ((r.registro ->> 'fila_origen'::text)))
+                     Buffers: shared hit=12536 read=3740, temp read=8531 written=8549
+                     ->  Sort  (cost=9625.89..9789.41 rows=65409 width=4) (actual time=189.600..195.441 rows=52327 loops=3)
+                           Sort Key: ((s.fila_origen)::text)
+                           Sort Method: external merge  Disk: 1288kB
+                           Buffers: shared hit=12 read=3740, temp read=161 written=161
+                           Worker 0:  Sort Method: quicksort  Memory: 3365kB
+                           Worker 1:  Sort Method: quicksort  Memory: 3274kB
+                           ->  Parallel Seq Scan on stg_observacion s  (cost=0.00..4394.09 rows=65409 width=4) (actual time=9.401..61.021 rows=52327 loops=3)
+                                 Buffers: shared read=3740
+                     ->  Materialize  (cost=21750.13..21812.13 rows=12399 width=323) (actual time=195.342..255.745 rows=61732 loops=3)
+                           Buffers: shared hit=12524, temp read=8370 written=8388
+                           ->  Sort  (cost=21750.13..21781.13 rows=12399 width=323) (actual time=195.336..246.278 rows=61732 loops=3)
+                                 Sort Key: ((r.registro ->> 'fila_origen'::text))
+                                 Sort Method: external merge  Disk: 22320kB
+                                 Buffers: shared hit=12524, temp read=8370 written=8388
+                                 Worker 0:  Sort Method: external merge  Disk: 22320kB
+                                 Worker 1:  Sort Method: external merge  Disk: 22320kB
+                                 ->  Index Scan using ix_registro_rechazado_lote_regla on registro_rechazado r  (cost=0.42..19041.63 rows=12399 width=323) (actual time=0.068..34.689 rows=61735 loops=3)
+                                       Index Cond: ((lote_id = $1) AND ((regla)::text = 'DQ15'::text))
+                                       Buffers: shared hit=12524
+ Planning:
+   Buffers: shared hit=154 read=5
+ Planning Time: 1.430 ms
+ JIT:
+   Functions: 62
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 3.968 ms, Inlining 0.000 ms, Optimization 1.992 ms, Emission 38.314 ms, Total 44.273 ms
+ Execution Time: 580.381 ms
+(46 rows)
+
+                                                                                                QUERY PLAN                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=154888.38..154888.39 rows=1 width=16) (actual time=532.529..532.870 rows=1 loops=1)
+   Buffers: shared hit=16277, temp read=8531 written=8549
+   InitPlan 1 (returns $1)
+     ->  Aggregate  (cost=12.70..12.71 rows=1 width=8) (actual time=11.641..11.642 rows=1 loops=1)
+           Buffers: shared hit=1
+           ->  Seq Scan on carga_lote  (cost=0.00..12.70 rows=1 width=8) (actual time=11.621..11.625 rows=2 loops=1)
+                 Filter: (((fuente)::text = 'ideam_observaciones'::text) AND (estado = 'ok'::control.estado_lote))
+                 Rows Removed by Filter: 18
+                 Buffers: shared hit=1
+   ->  Gather  (cost=154875.44..154875.65 rows=2 width=16) (actual time=532.515..532.859 rows=3 loops=1)
+         Workers Planned: 2
+         Params Evaluated: $1
+         Workers Launched: 2
+         Buffers: shared hit=16277, temp read=8531 written=8549
+         ->  Partial Aggregate  (cost=153875.44..153875.45 rows=1 width=16) (actual time=451.296..451.298 rows=1 loops=3)
+               Buffers: shared hit=16276, temp read=8531 written=8549
+               ->  Merge Left Join  (cost=31376.02..123462.83 rows=4055015 width=5) (actual time=344.356..446.867 rows=52327 loops=3)
+                     Merge Cond: (((s.fila_origen)::text) = ((r.registro ->> 'fila_origen'::text)))
+                     Buffers: shared hit=16276, temp read=8531 written=8549
+                     ->  Sort  (cost=9625.89..9789.41 rows=65409 width=4) (actual time=156.816..162.702 rows=52327 loops=3)
+                           Sort Key: ((s.fila_origen)::text)
+                           Sort Method: external merge  Disk: 1288kB
+                           Buffers: shared hit=3752, temp read=161 written=161
+                           Worker 0:  Sort Method: quicksort  Memory: 3377kB
+                           Worker 1:  Sort Method: quicksort  Memory: 3263kB
+                           ->  Parallel Seq Scan on stg_observacion s  (cost=0.00..4394.09 rows=65409 width=4) (actual time=8.944..29.006 rows=52327 loops=3)
+                                 Buffers: shared hit=3740
+                     ->  Materialize  (cost=21750.13..21812.13 rows=12399 width=323) (actual time=187.460..248.707 rows=61732 loops=3)
+                           Buffers: shared hit=12524, temp read=8370 written=8388
+                           ->  Sort  (cost=21750.13..21781.13 rows=12399 width=323) (actual time=187.454..238.974 rows=61732 loops=3)
+                                 Sort Key: ((r.registro ->> 'fila_origen'::text))
+                                 Sort Method: external merge  Disk: 22320kB
+                                 Buffers: shared hit=12524, temp read=8370 written=8388
+                                 Worker 0:  Sort Method: external merge  Disk: 22320kB
+                                 Worker 1:  Sort Method: external merge  Disk: 22320kB
+                                 ->  Index Scan using ix_registro_rechazado_lote_regla on registro_rechazado r  (cost=0.42..19041.63 rows=12399 width=323) (actual time=0.066..33.944 rows=61735 loops=3)
+                                       Index Cond: ((lote_id = $1) AND ((regla)::text = 'DQ15'::text))
+                                       Buffers: shared hit=12524
+ Planning Time: 0.009 ms
+ JIT:
+   Functions: 62
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 3.801 ms, Inlining 0.000 ms, Optimization 1.768 ms, Emission 36.875 ms, Total 42.444 ms
+ Execution Time: 540.242 ms
+(44 rows)
+
+                                                                                                QUERY PLAN                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=154888.38..154888.39 rows=1 width=16) (actual time=519.702..520.027 rows=1 loops=1)
+   Buffers: shared hit=16277, temp read=8531 written=8549
+   InitPlan 1 (returns $1)
+     ->  Aggregate  (cost=12.70..12.71 rows=1 width=8) (actual time=13.344..13.345 rows=1 loops=1)
+           Buffers: shared hit=1
+           ->  Seq Scan on carga_lote  (cost=0.00..12.70 rows=1 width=8) (actual time=13.323..13.327 rows=2 loops=1)
+                 Filter: (((fuente)::text = 'ideam_observaciones'::text) AND (estado = 'ok'::control.estado_lote))
+                 Rows Removed by Filter: 18
+                 Buffers: shared hit=1
+   ->  Gather  (cost=154875.44..154875.65 rows=2 width=16) (actual time=519.688..520.015 rows=3 loops=1)
+         Workers Planned: 2
+         Params Evaluated: $1
+         Workers Launched: 2
+         Buffers: shared hit=16277, temp read=8531 written=8549
+         ->  Partial Aggregate  (cost=153875.44..153875.45 rows=1 width=16) (actual time=454.609..454.612 rows=1 loops=3)
+               Buffers: shared hit=16276, temp read=8531 written=8549
+               ->  Merge Left Join  (cost=31376.02..123462.83 rows=4055015 width=5) (actual time=346.500..450.008 rows=52327 loops=3)
+                     Merge Cond: (((s.fila_origen)::text) = ((r.registro ->> 'fila_origen'::text)))
+                     Buffers: shared hit=16276, temp read=8531 written=8549
+                     ->  Sort  (cost=9625.89..9789.41 rows=65409 width=4) (actual time=147.216..153.067 rows=52327 loops=3)
+                           Sort Key: ((s.fila_origen)::text)
+                           Sort Method: external merge  Disk: 1288kB
+                           Buffers: shared hit=3752, temp read=161 written=161
+                           Worker 0:  Sort Method: quicksort  Memory: 3317kB
+                           Worker 1:  Sort Method: quicksort  Memory: 3323kB
+                           ->  Parallel Seq Scan on stg_observacion s  (cost=0.00..4394.09 rows=65409 width=4) (actual time=8.223..22.669 rows=52327 loops=3)
+                                 Buffers: shared hit=3740
+                     ->  Materialize  (cost=21750.13..21812.13 rows=12399 width=323) (actual time=199.203..261.221 rows=61732 loops=3)
+                           Buffers: shared hit=12524, temp read=8370 written=8388
+                           ->  Sort  (cost=21750.13..21781.13 rows=12399 width=323) (actual time=199.196..251.342 rows=61732 loops=3)
+                                 Sort Key: ((r.registro ->> 'fila_origen'::text))
+                                 Sort Method: external merge  Disk: 22320kB
+                                 Buffers: shared hit=12524, temp read=8370 written=8388
+                                 Worker 0:  Sort Method: external merge  Disk: 22320kB
+                                 Worker 1:  Sort Method: external merge  Disk: 22320kB
+                                 ->  Index Scan using ix_registro_rechazado_lote_regla on registro_rechazado r  (cost=0.42..19041.63 rows=12399 width=323) (actual time=0.063..35.405 rows=61735 loops=3)
+                                       Index Cond: ((lote_id = $1) AND ((regla)::text = 'DQ15'::text))
+                                       Buffers: shared hit=12524
+ Planning Time: 0.017 ms
+ JIT:
+   Functions: 62
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 4.576 ms, Inlining 0.000 ms, Optimization 2.030 ms, Emission 36.131 ms, Total 42.738 ms
+ Execution Time: 527.343 ms
+(44 rows)
+
+=== F control negativo: total horario por mes
+PREPARE
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=50854.08..52061.47 rows=4417 width=36) (actual time=1102.111..1109.321 rows=6 loops=1)
+   Group Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+   Buffers: shared hit=1419 read=17186
+   ->  Gather Merge  (cost=50854.08..51884.79 rows=8834 width=36) (actual time=1102.087..1109.288 rows=18 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1419 read=17186
+         ->  Sort  (cost=49854.06..49865.10 rows=4417 width=36) (actual time=1069.326..1069.327 rows=6 loops=3)
+               Sort Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1419 read=17186
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=49476.21..49586.64 rows=4417 width=36) (actual time=1069.274..1069.302 rows=6 loops=3)
+                     Group Key: (date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date
+                     Batches: 1  Memory Usage: 217kB
+                     Buffers: shared hit=1401 read=17186
+                     Worker 0:  Batches: 1  Memory Usage: 217kB
+                     Worker 1:  Batches: 1  Memory Usage: 217kB
+                     ->  Parallel Seq Scan on generacion_horaria_planta  (cost=0.00..43859.99 rows=1123244 width=9) (actual time=0.292..843.245 rows=898595 loops=3)
+                           Buffers: shared hit=1401 read=17186
+ Planning Time: 0.102 ms
+ Execution Time: 1109.430 ms
+(23 rows)
+
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=50854.08..52061.47 rows=4417 width=36) (actual time=908.970..916.941 rows=6 loops=1)
+   Group Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+   Buffers: shared hit=1515 read=17090
+   ->  Gather Merge  (cost=50854.08..51884.79 rows=8834 width=36) (actual time=908.961..916.921 rows=18 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1515 read=17090
+         ->  Sort  (cost=49854.06..49865.10 rows=4417 width=36) (actual time=891.242..891.243 rows=6 loops=3)
+               Sort Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1515 read=17090
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=49476.21..49586.64 rows=4417 width=36) (actual time=891.192..891.219 rows=6 loops=3)
+                     Group Key: (date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date
+                     Batches: 1  Memory Usage: 217kB
+                     Buffers: shared hit=1497 read=17090
+                     Worker 0:  Batches: 1  Memory Usage: 217kB
+                     Worker 1:  Batches: 1  Memory Usage: 217kB
+                     ->  Parallel Seq Scan on generacion_horaria_planta  (cost=0.00..43859.99 rows=1123244 width=9) (actual time=0.214..694.774 rows=898595 loops=3)
+                           Buffers: shared hit=1497 read=17090
+ Planning Time: 0.004 ms
+ Execution Time: 917.034 ms
+(23 rows)
+
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=50854.08..52061.47 rows=4417 width=36) (actual time=968.530..975.777 rows=6 loops=1)
+   Group Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+   Buffers: shared hit=1611 read=16994
+   ->  Gather Merge  (cost=50854.08..51884.79 rows=8834 width=36) (actual time=968.521..975.758 rows=18 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1611 read=16994
+         ->  Sort  (cost=49854.06..49865.10 rows=4417 width=36) (actual time=949.153..949.155 rows=6 loops=3)
+               Sort Key: ((date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date)
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1611 read=16994
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=49476.21..49586.64 rows=4417 width=36) (actual time=949.100..949.128 rows=6 loops=3)
+                     Group Key: (date_trunc('month'::text, (((fecha_hora AT TIME ZONE 'America/Bogota'::text))::date)::timestamp with time zone))::date
+                     Batches: 1  Memory Usage: 217kB
+                     Buffers: shared hit=1593 read=16994
+                     Worker 0:  Batches: 1  Memory Usage: 217kB
+                     Worker 1:  Batches: 1  Memory Usage: 217kB
+                     ->  Parallel Seq Scan on generacion_horaria_planta  (cost=0.00..43859.99 rows=1123244 width=9) (actual time=0.229..739.041 rows=898595 loops=3)
+                           Buffers: shared hit=1593 read=16994
+ Planning Time: 0.004 ms
+ Execution Time: 975.861 ms
+(23 rows)
+

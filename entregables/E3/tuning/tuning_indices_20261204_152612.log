@@ -1,0 +1,13 @@
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+VACUUM
+VACUUM
+VACUUM
+                   indice                   | tamano 
+--------------------------------------------+--------
+ control.ix_registro_rechazado_registro_gin | 26 MB
+ energia.ix_generacion_diaria_fecha_cubre   | 14 MB
+ energia.ix_generacion_horaria_tx3_cubre    | 61 MB
+(3 rows)
+

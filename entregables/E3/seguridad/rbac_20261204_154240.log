@@ -1,0 +1,127 @@
+### 061_roles_usuarios
+DO
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+psql:/sql/06_seguridad/061_roles_usuarios.sql:33: NOTICE:  role "user_lectura" has already been granted membership in role "rol_lectura" by role "postgres"
+GRANT ROLE
+psql:/sql/06_seguridad/061_roles_usuarios.sql:34: NOTICE:  role "user_operador" has already been granted membership in role "rol_operador" by role "postgres"
+GRANT ROLE
+psql:/sql/06_seguridad/061_roles_usuarios.sql:35: NOTICE:  role "user_dba_admin" has already been granted membership in role "rol_dba_admin" by role "postgres"
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+### 062_permisos
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+### 063_pruebas_rbac
+Null display is "(nulo)".
+=== Roles y usuarios
+      rol       | login | superusuario | crea_bd | crea_roles | limite_conexiones 
+----------------+-------+--------------+---------+------------+-------------------
+ rol_dba_admin  | f     | f            | f       | f          |                -1
+ rol_lectura    | f     | f            | f       | f          |                -1
+ rol_operador   | f     | f            | f       | f          |                -1
+ user_dba_admin | t     | f            | f       | f          |                 5
+ user_lectura   | t     | f            | f       | f          |                10
+ user_operador  | t     | f            | f       | f          |                10
+(6 rows)
+
+=== Membresias (usuario -> rol)
+    miembro     |        rol        
+----------------+-------------------
+ rol_dba_admin  | pg_monitor
+ rol_dba_admin  | pg_signal_backend
+ user_dba_admin | rol_dba_admin
+ user_lectura   | rol_lectura
+ user_operador  | rol_operador
+(5 rows)
+
+=== Permisos sobre tablas por rol y esquema
+      rol      |  esquema  |                          privilegios                          | tablas 
+---------------+-----------+---------------------------------------------------------------+--------
+ rol_dba_admin | analitica | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |      5
+ rol_dba_admin | control   | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |      2
+ rol_dba_admin | energia   | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |     20
+ rol_dba_admin | staging   | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |     10
+ rol_lectura   | analitica | SELECT                                                        |      5
+ rol_lectura   | energia   | SELECT                                                        |     20
+ rol_operador  | analitica | SELECT                                                        |      5
+ rol_operador  | control   | INSERT, SELECT, UPDATE                                        |      2
+ rol_operador  | energia   | INSERT, SELECT, UPDATE                                        |     20
+ rol_operador  | staging   | DELETE, INSERT, SELECT, TRUNCATE, UPDATE                      |     10
+(10 rows)
+
+CREATE TABLE
+CREATE FUNCTION
+=== user_lectura
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:47: NOTICE:  user_lectura | SELECT energia.planta | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:48: NOTICE:  user_lectura | SELECT vista analitica | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:49: NOTICE:  user_lectura | SELECT staging | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:50: NOTICE:  user_lectura | SELECT control (cuarentena) | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:51: NOTICE:  user_lectura | INSERT energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:52: NOTICE:  user_lectura | UPDATE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:53: NOTICE:  user_lectura | DELETE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:54: NOTICE:  user_lectura | TRUNCATE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:55: NOTICE:  user_lectura | CREATE TABLE en energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:56: NOTICE:  user_lectura | monitoreo del servidor (pg_monitor) | esperado denegado obtenido denegado -> PASS
+=== user_operador
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:61: NOTICE:  user_operador | SELECT energia.planta | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:62: NOTICE:  user_operador | INSERT energia | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:63: NOTICE:  user_operador | UPDATE energia | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:64: NOTICE:  user_operador | DELETE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:65: NOTICE:  user_operador | TRUNCATE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:66: NOTICE:  user_operador | TRUNCATE staging | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:67: NOTICE:  user_operador | INSERT control.carga_lote | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:68: NOTICE:  user_operador | CREATE TABLE en energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:69: NOTICE:  user_operador | DROP TABLE energia | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:70: NOTICE:  user_operador | CREATE ROLE | esperado denegado obtenido denegado -> PASS
+=== user_dba_admin
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:75: NOTICE:  user_dba_admin | SELECT energia.planta | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:76: NOTICE:  user_dba_admin | DELETE energia | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:77: NOTICE:  user_dba_admin | monitoreo del servidor (pg_monitor) | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:78: NOTICE:  user_dba_admin | TRUNCATE staging | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:79: NOTICE:  user_dba_admin | CREATE TABLE en energia | esperado permitido obtenido permitido -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:80: NOTICE:  user_dba_admin | DROP TABLE de otro dueno | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:81: NOTICE:  user_dba_admin | CREATE ROLE | esperado denegado obtenido denegado -> PASS
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:82: NOTICE:  user_dba_admin | ejecutar comandos del servidor (solo superusuario) | esperado denegado obtenido denegado -> PASS
+=== Resumen
+    usuario     | casos | pass | fail 
+----------------+-------+------+------
+ user_dba_admin |     8 |    8 |    0
+ user_lectura   |    10 |   10 |    0
+ user_operador  |    10 |   10 |    0
+(3 rows)
+
+psql:/sql/06_seguridad/063_pruebas_rbac.sql:90: NOTICE:  RBAC: 28 casos, todos PASS
+DO

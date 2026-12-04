@@ -1,0 +1,43 @@
+# Demo de bloqueo 2026-12-04T15:43:04-05:00
+== Sesion A (user_operador): abre transaccion y retiene la fila 25 s
+== Sesion B (user_operador): intenta la misma fila y queda esperando
+== Sesion C (user_dba_admin): diagnostico con 072_bloqueos.sql
+Null display is "(nulo)".
+=== Sesiones bloqueadas y quien las bloquea
+ pid_bloqueada | usuario_bloqueada |   espera_hace   |            consulta_bloqueada            | pid_bloqueadora | usuario_bloqueadora | estado_bloqueadora |           consulta_bloqueadora           
+---------------+-------------------+-----------------+------------------------------------------+-----------------+---------------------+--------------------+------------------------------------------
+          2892 | user_operador     | 00:00:01.995824 | BEGIN; UPDATE energia.tecnologia SET nom |            2877 | user_operador       | active             | BEGIN; UPDATE energia.tecnologia SET nom
+(1 row)
+
+=== Locks pendientes
+ pid  |    usuario    |     tipo      |   modo    | tabla  |                 consulta                 
+------+---------------+---------------+-----------+--------+------------------------------------------
+ 2892 | user_operador | transactionid | ShareLock | (nulo) | BEGIN; UPDATE energia.tecnologia SET nom
+(1 row)
+
+=== Locks concedidos por modo (esquemas del proyecto)
+       modo       | locks | sesiones 
+------------------+-------+----------
+ AccessShareLock  |     6 |        2
+ RowExclusiveLock |     6 |        2
+ ExclusiveLock    |     1 |        1
+(3 rows)
+
+== Sesion C: libera terminando la sesion bloqueadora (la que no esta esperando)
+ terminada |    usuario    
+-----------+---------------
+ t         | user_operador
+(1 row)
+
+FATAL:  terminating connection due to administrator command
+server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+connection to server was lost
+(sesion A terminada, como se esperaba)
+== Despues: sin bloqueos
+ sesiones_bloqueadas 
+---------------------
+                   0
+(1 row)
+
